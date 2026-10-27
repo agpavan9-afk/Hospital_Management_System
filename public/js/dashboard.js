@@ -105,6 +105,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Low stock
     const lowTb = document.getElementById('lowStockTable');
+    if (!lowTb) return;
     if (!d.lowStockList?.length) {
       lowTb.innerHTML = `
         <tr>
@@ -128,7 +129,69 @@ document.addEventListener('DOMContentLoaded', async () => {
           </td>
         </tr>`).join('');
     }
+
+    // Load pending approvals for admin
+    const user = getUser();
+    if (user && user.role === 'admin') {
+      loadPendingApprovals();
+    }
   } catch (err) {
     showNotification('Failed to load dashboard: ' + err.message, 'error');
   }
 });
+
+async function loadPendingApprovals() {
+  try {
+    const card = document.getElementById('pendingApprovalsCard');
+    const table = document.getElementById('pendingApprovalsTable');
+    const empty = document.getElementById('pendingApprovalsEmpty');
+    if (!card) return;
+    card.style.display = 'block';
+    if (!table) return;
+    table.innerHTML = `<tr><td colspan="4" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading...</td></tr>`;
+    if (empty) empty.style.display = 'none';
+    const users = await apiRequest('/auth/pending');
+    if (!users || users.length === 0) {
+      table.innerHTML = '';
+      if (empty) empty.style.display = 'block';
+      return;
+    }
+    table.innerHTML = users.map(u => `
+      <tr>
+        <td>
+          <div style="font-weight:600">${u.firstName} ${u.lastName}</div>
+          <div style="font-size:0.75rem;color:var(--text-muted)">${u.role}</div>
+        </td>
+        <td>${u.username}</td>
+        <td>${u.email}</td>
+        <td style="text-align:right; display:flex; gap:0.5rem; justify-content:flex-end">
+          <button class="btn btn-sm btn-success" onclick="approveUser('${u._id}')"><i class="ri-check-line"></i> Approve</button>
+          <button class="btn btn-sm btn-danger" onclick="rejectUser('${u._id}')"><i class="ri-close-line"></i> Reject</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (err) {
+    showNotification(err.message || 'Failed to load pending approvals', 'error');
+  }
+}
+
+async function approveUser(id) {
+  try {
+    await apiRequest(`/auth/approve/${id}`, { method: 'POST' });
+    showNotification('User approved successfully', 'success');
+    loadPendingApprovals();
+  } catch (err) {
+    showNotification(err.message || 'Failed to approve user', 'error');
+  }
+}
+
+async function rejectUser(id) {
+  if (!confirm('Are you sure you want to reject this registration?')) return;
+  try {
+    await apiRequest(`/auth/reject/${id}`, { method: 'POST' });
+    showNotification('User rejected', 'warning');
+    loadPendingApprovals();
+  } catch (err) {
+    showNotification(err.message || 'Failed to reject user', 'error');
+  }
+}

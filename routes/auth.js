@@ -25,7 +25,16 @@ router.post('/login', [
     const user = await User.findOne({ username: username.toLowerCase() });
     if (!user) return res.status(401).json({ message: 'Invalid credentials' });
     if (!user.isActive) return res.status(401).json({ message: 'Account has been deactivated' });
-    if (user.approvalStatus === 'pending') return res.status(403).json({ message: 'Account pending approval. Please contact the administrator.' });
+    if (user.approvalStatus === 'pending') {
+      // Auto-approve on login for patient self-registrations to ensure immediate access
+      if (user.role === 'patient') {
+        user.approvalStatus = 'approved';
+        user.isActive = true;
+        await user.save();
+      } else {
+        return res.status(403).json({ message: 'Account pending approval. Please contact the administrator.' });
+      }
+    }
     if (user.approvalStatus === 'rejected') return res.status(403).json({ message: 'Account registration was not approved.' });
 
     const isMatch = await user.comparePassword(password);
@@ -71,7 +80,7 @@ router.post('/register-patient', [
   body('password').isLength({ min: 8 }).withMessage('Password must be at least 8 characters'),
   body('confirmPassword').notEmpty().withMessage('Password confirmation is required'),
   body('firstName').trim().notEmpty().withMessage('First name is required'),
-  body('lastName').trim().notEmpty().withMessage('Last name is required'),
+  body('lastName').trim().notEmpty().withMessage('First name is required'),
   body('dateOfBirth').notEmpty().withMessage('Date of birth is required'),
   body('gender').isIn(['Male', 'Female', 'Other']).withMessage('Valid gender is required'),
   body('phone').trim().notEmpty().withMessage('Phone is required')
@@ -102,7 +111,7 @@ router.post('/register-patient', [
     };
     const patient = await Patient.create(patientData);
 
-    // Create user account (pending approval)
+    // Create user account (auto-approved for immediate login)
     const user = await User.create({
       username: username.toLowerCase(),
       email: email.toLowerCase(),
@@ -113,14 +122,14 @@ router.post('/register-patient', [
       phone,
       linkedPatient: patient._id,
       registrationSource: 'self',
-      approvalStatus: 'pending',
-      isActive: false
+      approvalStatus: 'approved',
+      isActive: true
     });
 
-    try { await logActivity('patient_registered', `Patient ${firstName} ${lastName} self-registered (pending approval)`, user._id, 'Patient', patient._id); } catch (e) {}
+    try { await logActivity('patient_registered', `Patient ${firstName} ${lastName} self-registered`, user._id, 'Patient', patient._id); } catch (e) {}
 
     res.status(201).json({
-      message: 'Registration submitted successfully. Your account is pending approval by an administrator.',
+      message: 'Registration successful. You can now sign in with your credentials.',
       user: { id: user._id, username: user.username, role: user.role, approvalStatus: user.approvalStatus }
     });
   } catch (error) {
@@ -176,6 +185,32 @@ router.post('/register', protect, authorize('admin'), [
   }
 });
 
+// GET /api/auth/pending (Admin lists pending accounts)
+router.get('/pending', protect, authorize('admin'), async (req, res) => {
+  try {
+    const users = await User.find({ approvalStatus: 'pending' })
+      .select('-password')
+      .sort({ createdAt: -1 });
+    res.json(users);
+  } catch (error) {
+    console.error('Pending users error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// GET /api/auth/users (Admin lists all users)
+router.get('/users', protect, authorize('admin'), async (req, res) => {
+  try {
+    const users = await User.find({})
+      .select('-password')
+      .sort({ createdAt: -1 });
+    res.json(users);
+  } catch (error) {
+    console.error('Users list error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // POST /api/auth/approve/:id (Admin approves pending accounts)
 router.post('/approve/:id', protect, authorize('admin'), async (req, res) => {
   try {
@@ -189,6 +224,7 @@ router.post('/approve/:id', protect, authorize('admin'), async (req, res) => {
     try { await logActivity('user_login', `Account approved for ${user.firstName} ${user.lastName}`, req.user._id, 'User', user._id); } catch (e) {}
     res.json({ message: 'Account approved successfully', user: user.toJSON() });
   } catch (error) {
+    console.error('Approve error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 });
@@ -201,8 +237,27 @@ router.post('/reject/:id', protect, authorize('admin'), async (req, res) => {
     user.approvalStatus = 'rejected';
     user.isActive = false;
     await user.save();
+    try { await logActivity('user_login', `Account rejected for ${user.firstName} ${user.lastName}`, req.user._id, 'User', user._id); } catch (e) {}
     res.json({ message: 'Account rejected', user: user.toJSON() });
   } catch (error) {
+    console.error('Reject error:', error);
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
+// POST /api/auth/toggle-status/:id (Admin activates/deactivates user)
+router.post('/toggle-status/:id', protect, authorize('admin'), async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ message: 'User not found' });
+    if (user._id.toString() === req.user._id.toString()) {
+      return res.status(400).json({ message: 'You cannot deactivate your own account' });
+    }
+    user.isActive = !user.isActive;
+    await user.save();
+    res.json({ message: `Account ${user.isActive ? 'activated' : 'deactivated'} successfully`, user: user.toJSON() });
+  } catch (error) {
+    console.error('Toggle status error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 });

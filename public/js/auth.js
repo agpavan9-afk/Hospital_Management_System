@@ -19,16 +19,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const btn = document.getElementById('loginBtn');
     const errEl = document.getElementById('loginError');
     errEl.classList.add('hidden');
+    errEl.textContent = '';
+
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value;
+
+    if (!username) {
+      errEl.textContent = 'Please enter your username.';
+      errEl.classList.remove('hidden');
+      document.getElementById('username').focus();
+      return;
+    }
+    if (!password) {
+      errEl.textContent = 'Please enter your password.';
+      errEl.classList.remove('hidden');
+      document.getElementById('password').focus();
+      return;
+    }
+
     btn.disabled = true;
     const originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Authenticating...';
+    btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Signing in...';
 
     try {
       const data = await apiRequest('/auth/login', {
         method: 'POST',
         body: {
-          username: document.getElementById('username').value.trim(),
-          password: document.getElementById('password').value
+          username,
+          password
         }
       });
 
@@ -45,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           window.location.href = '/dashboard.html';
         }
-      }, 500);
+      }, 400);
 
     } catch (err) {
       errEl.textContent = err.message || 'Invalid username or password';

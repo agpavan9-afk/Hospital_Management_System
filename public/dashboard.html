@@ -107,6 +107,32 @@
         </div>
       </div>
 
+      <!-- Pending User Approvals (Admin Only) -->
+      <div class="card mb-2" id="pendingApprovalsCard" style="display:none">
+        <div class="card-header">
+          <span class="card-title"><i class="ri-user-follow-line text-primary"></i> Pending User Approvals</span>
+          <button class="btn btn-secondary btn-sm" onclick="loadPendingApprovals()"><i class="ri-refresh-line"></i> Refresh</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Username</th>
+                  <th>Email</th>
+                  <th style="text-align:right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pendingApprovalsTable">
+                <tr><td colspan="4" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div id="pendingApprovalsEmpty" style="display:none; text-align:center; padding:1rem; color:var(--text-muted);">No pending approvals</div>
+        </div>
+      </div>
+
       <div class="card">
         <div class="card-header">
           <span class="card-title"><i class="ri-error-warning-line text-warning"></i> Inventory Alerts</span>
