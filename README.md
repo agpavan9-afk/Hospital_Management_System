@@ -427,3 +427,5 @@ NODE_ENV=production
 ---
 
 **Note**: This system is designed for educational and development purposes. For actual production use in healthcare settings, ensure compliance with applicable regulations (HIPAA, GDPR, local healthcare data protection laws) and conduct thorough security audits.
+# Hospital_Management_System
+Hospital Management System (HMS) is a web application that helps manage hospital activities such as patient registration, doctor appointments, medical records, prescriptions, and billing. It provides separate access for administrators, doctors, and patients, making hospital management easier, faster, and more efficient.
