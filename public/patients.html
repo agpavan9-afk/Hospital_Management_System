@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>HMS - Patient Directory & Records</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Patient Management</h1>
+      <p class="page-subtitle">Patient registration, medical histories, and health records</p>
+    </div>
+    <button class="btn btn-primary" id="btnAddPatient">
+      <i class="ri-user-add-line"></i> Register Patient
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="toolbar" style="margin:0;width:100%">
+        <div class="search-box">
+          <span class="search-icon"><i class="ri-search-line"></i></span>
+          <input type="text" id="searchInput" placeholder="Search by name, ID, or phone number...">
+        </div>
+        <div class="filter-group">
+          <select id="statusFilter">
+            <option value="">All Records</option>
+            <option value="active">Active Patients</option>
+            <option value="inactive">Inactive</option>
+            <option value="deceased">Deceased</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Patient ID</th>
+            <th>Name & Contact</th>
+            <th>Age / DOB</th>
+            <th>Gender</th>
+            <th>Direct Phone</th>
+            <th>Blood Group</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="patientsTable">
+          <tr><td colspan="8" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading patient profiles...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="patientModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="patientModalTitle"><i class="ri-user-add-line text-primary"></i> Register Patient</span>
+      <button class="modal-close" onclick="closeModal('patientModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="patientForm">
+        <input type="hidden" id="patientId">
+        
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-user-line text-primary"></i> Personal Details</div>
+          <div class="form-row">
+            <div class="form-group"><label>First Name *</label><input type="text" id="firstName" class="form-control" required placeholder="John"></div>
+            <div class="form-group"><label>Last Name *</label><input type="text" id="lastName" class="form-control" required placeholder="Doe"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Date of Birth *</label><input type="date" id="dateOfBirth" class="form-control" required></div>
+            <div class="form-group"><label>Gender *</label>
+              <select id="gender" class="form-control" required>
+                <option value="">Select Gender</option>
+                <option>Male</option>
+                <option>Female</option>
+                <option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Blood Group</label>
+              <select id="bloodGroup" class="form-control">
+                <option value="">Unknown</option>
+                <option>A+</option><option>A-</option>
+                <option>B+</option><option>B-</option>
+                <option>AB+</option><option>AB-</option>
+                <option>O+</option><option>O-</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Phone Number *</label><input type="tel" id="phone" class="form-control" required placeholder="(555) 000-0000"></div>
+          </div>
+          <div class="form-group"><label>Email Address</label><input type="email" id="email" class="form-control" placeholder="john.doe@example.com"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-map-pin-line text-primary"></i> Home Address</div>
+          <div class="form-group"><label>Street Address</label><input type="text" id="street" class="form-control" placeholder="123 Health Ave, Apt 4B"></div>
+          <div class="form-row">
+            <div class="form-group"><label>City</label><input type="text" id="city" class="form-control" placeholder="Metropolis"></div>
+            <div class="form-group"><label>State</label><input type="text" id="state" class="form-control" placeholder="NY"></div>
+          </div>
+          <div class="form-group"><label>Postal Zip Code</label><input type="text" id="zipCode" class="form-control" placeholder="10001"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-contacts-line text-primary"></i> Emergency Contact</div>
+          <div class="form-row">
+            <div class="form-group"><label>Contact Full Name</label><input type="text" id="ecName" class="form-control" placeholder="Jane Doe"></div>
+            <div class="form-group"><label>Relationship</label><input type="text" id="ecRelationship" class="form-control" placeholder="Spouse / Parent"></div>
+          </div>
+          <div class="form-group"><label>Emergency Phone</label><input type="tel" id="ecPhone" class="form-control" placeholder="(555) 111-2222"></div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-heart-pulse-line text-rose"></i> Clinical History & Allergies</div>
+          <div class="form-group">
+            <label>Known Allergies (comma-separated)</label>
+            <input type="text" id="allergies" class="form-control" placeholder="e.g. Penicillin, Sulfa, Peanuts">
+          </div>
+          <div class="form-group">
+            <label>Chronic Medical Conditions (comma-separated)</label>
+            <input type="text" id="chronicConditions" class="form-control" placeholder="e.g. Type 2 Diabetes, Hypertension, Asthma">
+          </div>
+          <div class="form-group">
+            <label>Current Active Medications (comma-separated)</label>
+            <input type="text" id="currentMedications" class="form-control" placeholder="e.g. Metformin 500mg, Lisinopril 10mg">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-shield-cross-line text-primary"></i> Medical Insurance</div>
+          <div class="form-row">
+            <div class="form-group"><label>Insurance Provider</label><input type="text" id="insuranceProvider" class="form-control" placeholder="BlueCross / Aetna"></div>
+            <div class="form-group"><label>Policy / Member ID</label><input type="text" id="policyNumber" class="form-control" placeholder="POL-883921"></div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('patientModal')">Cancel</button>
+      <button class="btn btn-primary" id="savePatientBtn"><i class="ri-save-line"></i> Save Patient Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewPatientModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ri-user-search-line text-primary"></i> Patient Comprehensive Profile</span>
+      <button class="modal-close" onclick="closeModal('viewPatientModal')">×</button>
+    </div>
+    <div class="modal-body" id="viewPatientBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('viewPatientModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/patients.js"></script>
+</body>
+</html>

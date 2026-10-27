@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>HMS - Billing</title><link rel="stylesheet" href="/css/styles.css"></head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+<main class="main-content">
+  <div class="page-header">
+    <div><h1 class="page-title">Billing</h1><p class="page-subtitle">Manage patient bills and payments</p></div>
+    <button class="btn btn-primary" id="btnCreateBill">+ Create Bill</button>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="toolbar" style="margin:0;width:100%">
+        <div class="search-box"><span class="search-icon"><i class="ri-search-line"></i></span><input type="text" id="searchInput" placeholder="Search bills..."></div>
+        <div class="filter-group">
+          <select id="statusFilter"><option value="">All Status</option><option>Pending</option><option>Paid</option><option>Partially Paid</option><option>Cancelled</option><option>Refunded</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="table-container">
+      <table><thead><tr><th>Bill ID</th><th>Patient</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="billsTable"><tr><td colspan="8" class="loading">Loading...</td></tr></tbody></table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Create/Edit Bill Modal -->
+<div class="modal-overlay" id="billModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span class="modal-title" id="billModalTitle">Create Bill</span><button class="modal-close" onclick="closeModal('billModal')">×</button></div>
+    <div class="modal-body">
+      <form id="billForm">
+        <input type="hidden" id="billId">
+        <div class="form-group"><label>Patient *</label><select id="billPatient" class="form-control" required><option value="">Select Patient</option></select></div>
+        <div class="form-section-title mt-2">Line Items</div>
+        <table class="line-items-table">
+          <thead><tr><th>Description</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Amount</th><th></th></tr></thead>
+          <tbody id="lineItems"></tbody>
+        </table>
+        <button type="button" class="btn btn-secondary btn-sm" id="addItemBtn">+ Add Item</button>
+        <div class="totals-section mt-2">
+          <div class="totals-row"><span>Subtotal:</span><span id="subtotalDisplay">$0.00</span></div>
+          <div class="totals-row"><span>Discount ($):</span><input type="number" id="discount" class="form-control" style="width:120px" value="0" min="0" step="0.01"></div>
+          <div class="totals-row"><span>Tax ($):</span><input type="number" id="tax" class="form-control" style="width:120px" value="0" min="0" step="0.01"></div>
+          <div class="totals-row total"><span>Net Amount:</span><span id="netDisplay">$0.00</span></div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('billModal')">Cancel</button><button class="btn btn-primary" id="saveBillBtn">Save Bill</button></div>
+  </div>
+</div>
+
+<!-- View Bill Modal -->
+<div class="modal-overlay" id="viewBillModal">
+  <div class="modal modal-lg">
+    <div class="modal-header"><span class="modal-title">Bill Details</span><button class="modal-close" onclick="closeModal('viewBillModal')">×</button></div>
+    <div class="modal-body" id="viewBillBody"></div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('viewBillModal')">Close</button><button class="btn btn-info" onclick="window.print()"><i class="ri-printer-line"></i> Print</button></div>
+  </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal-overlay" id="paymentModal">
+  <div class="modal">
+    <div class="modal-header"><span class="modal-title">Record Payment</span><button class="modal-close" onclick="closeModal('paymentModal')">×</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="payBillId">
+      <p id="payBillInfo" class="mb-2"></p>
+      <div class="form-group"><label>Amount ($) *</label><input type="number" id="payAmount" class="form-control" required min="0.01" step="0.01"></div>
+      <div class="form-group"><label>Payment Method *</label><select id="payMethod" class="form-control" required><option value="">Select</option><option>Cash</option><option>Card</option><option>Insurance</option><option>Online</option><option>Other</option></select></div>
+    </div>
+    <div class="modal-footer"><button class="btn btn-secondary" onclick="closeModal('paymentModal')">Cancel</button><button class="btn btn-success" id="savePaymentBtn">Record Payment</button></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script><script src="/js/sidebar.js"></script><script src="/js/billing.js"></script>
+</body></html>

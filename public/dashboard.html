@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>HMS - Clinical & Operations Dashboard</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Executive Dashboard</h1>
+      <p class="page-subtitle" id="welcomeMsg">Real-time clinical and operational overview</p>
+    </div>
+    <div class="d-flex gap-1" id="quickActionsBar">
+      <a href="/appointments.html" class="btn btn-primary btn-sm"><i class="ri-calendar-event-line"></i> Book Appt</a>
+      <a href="/patients.html" class="btn btn-secondary btn-sm"><i class="ri-user-add-line"></i> New Patient</a>
+    </div>
+  </div>
+
+  <!-- Metric Statistics -->
+  <div class="stats-grid">
+    <div class="stat-card patients">
+      <span class="stat-icon"><i class="ri-team-line"></i></span>
+      <div class="stat-info">
+        <h3 id="statPatients">-</h3>
+        <p>Total Patients</p>
+      </div>
+    </div>
+    <div class="stat-card doctors">
+      <span class="stat-icon"><i class="ri-stethoscope-line"></i></span>
+      <div class="stat-info">
+        <h3 id="statDoctors">-</h3>
+        <p>Active Doctors</p>
+      </div>
+    </div>
+    <div class="stat-card appointments">
+      <span class="stat-icon"><i class="ri-calendar-todo-line"></i></span>
+      <div class="stat-info">
+        <h3 id="statAppts">-</h3>
+        <p>Today's Appointments</p>
+      </div>
+    </div>
+    <div class="stat-card admitted">
+      <span class="stat-icon"><i class="ri-hotel-bed-line"></i></span>
+      <div class="stat-info">
+        <h3 id="statAdmitted">-</h3>
+        <p>Active Patients</p>
+      </div>
+    </div>
+    <div class="stat-card bills">
+      <span class="stat-icon"><i class="ri-file-warning-line"></i></span>
+      <div class="stat-info">
+        <h3 id="statBills">-</h3>
+        <p>Pending Invoices</p>
+      </div>
+    </div>
+    <div class="stat-card medicines">
+      <span class="stat-icon"><i class="ri-alert-line"></i></span>
+      <div class="stat-info">
+        <h3 id="statMeds">-</h3>
+        <p>Low Stock Medicines</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard 2-Column Section -->
+  <div class="dashboard-grid">
+    <!-- Today's Consultations -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title"><i class="ri-calendar-check-line text-primary"></i> Today's Consultations</span>
+        <a href="/appointments.html" class="btn btn-secondary btn-sm">View All</a>
+      </div>
+      <div class="card-body" style="padding:0">
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Patient</th>
+                <th>Doctor</th>
+                <th>Time Window</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="todayApptTable">
+              <tr><td colspan="4" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading schedule...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feed & Alerts -->
+    <div>
+      <div class="card mb-2">
+        <div class="card-header">
+          <span class="card-title"><i class="ri-pulse-line text-primary"></i> Live Activity Feed</span>
+        </div>
+        <div class="card-body" style="padding: 0.5rem 1.25rem">
+          <ul class="activity-list" id="activityList">
+            <li class="loading"><i class="ri-loader-4-line ri-spin"></i> Fetching activity...</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title"><i class="ri-error-warning-line text-warning"></i> Inventory Alerts</span>
+          <a href="/pharmacy.html" class="btn btn-secondary btn-sm">Pharmacy</a>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Medicine</th>
+                  <th>Current Stock</th>
+                  <th>Reorder Point</th>
+                </tr>
+              </thead>
+              <tbody id="lowStockTable">
+                <tr><td colspan="3" class="loading"><i class="ri-loader-4-line ri-spin"></i> Checking stock...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

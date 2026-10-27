@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>HMS - Appointment Scheduling</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Appointment Scheduling</h1>
+      <p class="page-subtitle">Book, reschedule, monitor doctor consultations, and prevent schedule overlaps</p>
+    </div>
+    <button class="btn btn-primary" id="btnBook">
+      <i class="ri-calendar-check-line"></i> Book Appointment
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="toolbar" style="margin:0;width:100%">
+        <div class="search-box">
+          <span class="search-icon"><i class="ri-search-line"></i></span>
+          <input type="text" id="searchInput" placeholder="Search by patient, doctor, or ID...">
+        </div>
+        <div class="filter-group">
+          <input type="date" id="dateFilter" class="form-control" title="Filter by date">
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option>Scheduled</option>
+            <option>Confirmed</option>
+            <option>In Progress</option>
+            <option>Completed</option>
+            <option>Cancelled</option>
+            <option>No Show</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Appt ID</th>
+            <th>Patient</th>
+            <th>Consulting Doctor</th>
+            <th>Scheduled Date</th>
+            <th>Time Slot</th>
+            <th>Encounter Type</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="apptsTable">
+          <tr><td colspan="8" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading appointment schedule...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Book/Edit Modal -->
+<div class="modal-overlay" id="apptModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="apptModalTitle"><i class="ri-calendar-check-line text-primary"></i> Book Appointment</span>
+      <button class="modal-close" onclick="closeModal('apptModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="apptForm">
+        <input type="hidden" id="apptId">
+        
+        <div class="form-group">
+          <label>Select Patient *</label>
+          <select id="apptPatient" class="form-control" required>
+            <option value="">Select Patient</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Consulting Doctor *</label>
+          <select id="apptDoctor" class="form-control" required>
+            <option value="">Select Doctor</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label>Appointment Date *</label>
+          <input type="date" id="apptDate" class="form-control" required>
+        </div>
+        
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-time-line text-primary"></i> Available Consultation Slots</div>
+          <div class="slot-grid" id="slotGrid">
+            <p class="text-muted text-sm"><i class="ri-information-line"></i> Select doctor and date to see available 30-minute slots</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Start Time (Auto-filled) *</label>
+            <input type="text" id="apptStart" class="form-control" placeholder="HH:MM" required readonly style="background:#f8fafc">
+          </div>
+          <div class="form-group">
+            <label>End Time (Auto-filled) *</label>
+            <input type="text" id="apptEnd" class="form-control" placeholder="HH:MM" required readonly style="background:#f8fafc">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Consultation Type</label>
+            <select id="apptType" class="form-control">
+              <option>Consultation</option>
+              <option>Follow-up</option>
+              <option>Emergency</option>
+              <option>Routine Checkup</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Initial Status</label>
+            <select id="apptStatus" class="form-control">
+              <option>Scheduled</option>
+              <option>Confirmed</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Reason for Visit / Chief Complaint</label>
+          <textarea id="apptReason" class="form-control" rows="2" placeholder="e.g. Follow-up regarding blood pressure medication"></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label>Staff Notes & Instructions</label>
+          <textarea id="apptNotes" class="form-control" rows="2" placeholder="e.g. Bring previous lab results"></textarea>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('apptModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveApptBtn"><i class="ri-check-line"></i> Confirm & Book</button>
+    </div>
+  </div>
+</div>
+
+<!-- Status Update Modal -->
+<div class="modal-overlay" id="statusModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ri-refresh-line text-primary"></i> Update Encounter Status</span>
+      <button class="modal-close" onclick="closeModal('statusModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="statusApptId">
+      <div class="form-group">
+        <label>New Status</label>
+        <select id="newStatus" class="form-control">
+          <option>Scheduled</option>
+          <option>Confirmed</option>
+          <option>In Progress</option>
+          <option>Completed</option>
+          <option>Cancelled</option>
+          <option>No Show</option>
+        </select>
+      </div>
+      <div class="form-group" id="cancelReasonGroup" style="display:none">
+        <label>Reason for Cancellation *</label>
+        <textarea id="cancelReason" class="form-control" rows="2" placeholder="e.g. Patient emergency, rescheduled to next week"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('statusModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveStatusBtn"><i class="ri-save-line"></i> Update Status</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/appointments.js"></script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarePoint HMS - Patient Health Portal</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <style>
+    .patient-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      color: #fff;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .patient-banner::after {
+      content: '';
+      position: absolute;
+      top: -30px;
+      right: -30px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(13, 148, 136, 0.25) 0%, transparent 70%);
+      border-radius: 50%;
+    }
+    .patient-banner-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+    .patient-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+    }
+    .patient-portal-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #0d9488, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+    }
+    .patient-banner-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-bottom: 0.25rem;
+    }
+    .patient-meta-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.4rem;
+    }
+    .patient-meta-chip {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.2rem 0.6rem;
+      border-radius: var(--radius-full);
+      font-size: 0.775rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      color: #e2e8f0;
+    }
+    .portal-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 2px solid var(--border-subtle);
+      margin-bottom: 1.5rem;
+    }
+    .portal-tab-btn {
+      padding: 0.75rem 1.25rem;
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: var(--transition);
+    }
+    .portal-tab-btn:hover {
+      color: var(--primary);
+    }
+    .portal-tab-btn.active {
+      color: var(--primary);
+    }
+    .portal-tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--primary);
+      border-radius: 2px 2px 0 0;
+    }
+    .med-record-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: var(--shadow-xs);
+      transition: var(--transition);
+    }
+    .med-record-card:hover {
+      box-shadow: var(--shadow-sm);
+      border-color: #cbd5e1;
+    }
+    .vitals-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: var(--radius-md);
+      margin: 1rem 0;
+    }
+    .vital-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .vital-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .vital-val {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 0.15rem;
+    }
+  </style>
+</head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="main-content">
+    
+    <!-- Patient Profile Header Banner -->
+    <div class="patient-banner" id="patientBanner">
+      <div class="patient-banner-content">
+        <div class="patient-banner-left">
+          <div class="patient-portal-avatar" id="bannerAvatar">P</div>
+          <div>
+            <h1 class="patient-banner-title" id="bannerName">Loading Patient Profile...</h1>
+            <div class="patient-meta-chips" id="bannerChips">
+              <span class="patient-meta-chip"><i class="ri-id-card-line"></i> Loading...</span>
+            </div>
+          </div>
+        </div>
+        <div>
+          <button class="btn btn-primary" onclick="openBookModal()" style="box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);">
+            <i class="ri-calendar-plus-line"></i> Book New Appointment
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid mb-3" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #eff6ff; color: #2563eb;">
+          <i class="ri-calendar-check-line"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statAppointments">0</div>
+          <div class="stat-label">Total Appointments</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #f5f3ff; color: #7c3aed;">
+          <i class="ri-capsule-line"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statPrescriptions">0</div>
+          <div class="stat-label">Active Prescriptions</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon" style="background: #ecfdf5; color: #059669;">
+          <i class="ri-file-text-line"></i>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statRecords">0</div>
+          <div class="stat-label">Clinical Consultations</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="portal-tabs">
+      <button class="portal-tab-btn active" onclick="switchPortalTab('appointments', this)">
+        <i class="ri-calendar-line"></i> My Appointments
+      </button>
+      <button class="portal-tab-btn" onclick="switchPortalTab('records', this)">
+        <i class="ri-file-history-line"></i> Medical Records & Vitals
+      </button>
+      <button class="portal-tab-btn" onclick="switchPortalTab('prescriptions', this)">
+        <i class="ri-medicine-bottle-line"></i> My Prescriptions
+      </button>
+      <button class="portal-tab-btn" onclick="switchPortalTab('billing', this)">
+        <i class="ri-wallet-3-line"></i> Invoices & Billing
+      </button>
+    </div>
+
+    <!-- Tab 1: Appointments -->
+    <section id="tab-appointments" class="portal-section">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="ri-calendar-check-line" style="color: var(--primary);"></i> My Scheduled & Past Consultations
+          </div>
+          <button class="btn btn-sm btn-secondary" onclick="loadPortalData()">
+            <i class="ri-refresh-line"></i> Refresh
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table" id="appointmentsTable">
+              <thead>
+                <tr>
+                  <th>Booking ID</th>
+                  <th>Doctor & Department</th>
+                  <th>Date & Time</th>
+                  <th>Type & Purpose</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsList">
+                <tr><td colspan="6" class="text-center" style="padding: 2rem;">Loading consultations...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Medical Records & Vitals -->
+    <section id="tab-records" class="portal-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="ri-file-list-3-line" style="color: #059669;"></i> Certified Clinical Consultations & Health History
+          </div>
+        </div>
+        <div class="card-body" id="recordsContainer">
+          <div class="text-center" style="padding: 2rem;">Loading medical records...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Prescriptions -->
+    <section id="tab-prescriptions" class="portal-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="ri-capsule-line" style="color: #7c3aed;"></i> Prescribed Medications & Dosage Guidelines
+          </div>
+        </div>
+        <div class="card-body" id="prescriptionsContainer">
+          <div class="text-center" style="padding: 2rem;">Loading prescriptions...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 4: Billing & Invoices -->
+    <section id="tab-billing" class="portal-section hidden">
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <i class="ri-file-invoice-line" style="color: #0891b2;"></i> Statements of Hospital Charges
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Invoice ID</th>
+                  <th>Date</th>
+                  <th>Description / Services</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Receipt</th>
+                </tr>
+              </thead>
+              <tbody id="billsList">
+                <tr><td colspan="6" class="text-center" style="padding: 2rem;">Loading billing records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+<!-- Modal: Book Appointment -->
+<div class="modal-overlay hidden" id="bookModal">
+  <div class="modal" style="max-width: 520px;">
+    <div class="modal-header">
+      <h3 class="modal-title"><i class="ri-calendar-event-line"></i> Book Consultation</h3>
+      <button class="modal-close" onclick="closeBookModal()">&times;</button>
+    </div>
+    <form id="bookApptForm">
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="bookDoctor">Consulting Physician *</label>
+          <select id="bookDoctor" class="form-control" required onchange="onDoctorOrDateChange()">
+            <option value="">Select a Doctor</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bookDate">Consultation Date *</label>
+          <input type="date" id="bookDate" class="form-control" required onchange="onDoctorOrDateChange()">
+        </div>
+        <div class="form-group">
+          <label for="bookSlot">Available Time Slot *</label>
+          <select id="bookSlot" class="form-control" required>
+            <option value="">Select doctor & date first</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bookType">Appointment Type</label>
+          <select id="bookType" class="form-control">
+            <option value="Consultation">Consultation</option>
+            <option value="Follow-up">Follow-up</option>
+            <option value="Routine Checkup">Routine Checkup</option>
+            <option value="Emergency">Urgent Care</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="bookReason">Reason / Symptoms for Visit *</label>
+          <textarea id="bookReason" class="form-control" rows="3" placeholder="Describe symptoms or reason for visit" required></textarea>
+        </div>
+        <div id="bookError" class="form-error hidden"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeBookModal()">Cancel</button>
+        <button type="submit" id="bookSubmitBtn" class="btn btn-primary">
+          <i class="ri-check-line"></i> Confirm Booking
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/patient-portal.js"></script>
+</body>
+</html>

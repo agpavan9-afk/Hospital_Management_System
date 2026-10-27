@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>HMS - Doctors & Medical Staff</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Medical Staff & Specialists</h1>
+      <p class="page-subtitle">Doctor directory, clinical specialties, consultation schedules, and fees</p>
+    </div>
+    <button class="btn btn-primary" id="btnAddDoctor">
+      <i class="ri-user-add-line"></i> Add Doctor
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="toolbar" style="margin:0;width:100%">
+        <div class="search-box">
+          <span class="search-icon"><i class="ri-search-line"></i></span>
+          <input type="text" id="searchInput" placeholder="Search by physician name, specialty, or employee ID...">
+        </div>
+        <div class="filter-group">
+          <select id="deptFilter">
+            <option value="">All Departments</option>
+            <option>General Medicine</option>
+            <option>Cardiology</option>
+            <option>Orthopedics</option>
+            <option>Pediatrics</option>
+            <option>Neurology</option>
+            <option>Dermatology</option>
+            <option>ENT</option>
+            <option>Ophthalmology</option>
+            <option>Gynecology</option>
+            <option>Psychiatry</option>
+            <option>Surgery</option>
+            <option>Emergency</option>
+          </select>
+          <select id="statusFilter">
+            <option value="">All Statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+            <option value="on-leave">On Leave</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Employee ID</th>
+            <th>Physician</th>
+            <th>Specialization</th>
+            <th>Department</th>
+            <th>Consultation Fee</th>
+            <th>Experience</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="doctorsTable">
+          <tr><td colspan="8" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading medical directory...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="doctorModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="doctorModalTitle"><i class="ri-user-add-line text-primary"></i> Add Doctor</span>
+      <button class="modal-close" onclick="closeModal('doctorModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="doctorForm">
+        <input type="hidden" id="doctorId">
+        
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-user-line text-primary"></i> Personal Information</div>
+          <div class="form-row">
+            <div class="form-group"><label>First Name *</label><input type="text" id="firstName" class="form-control" required placeholder="John"></div>
+            <div class="form-group"><label>Last Name *</label><input type="text" id="lastName" class="form-control" required placeholder="Smith"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Email Address *</label><input type="email" id="email" class="form-control" required placeholder="john.smith@hospital.com"></div>
+            <div class="form-group"><label>Direct Phone *</label><input type="tel" id="phone" class="form-control" required placeholder="(555) 234-5678"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Gender</label>
+              <select id="gender" class="form-control">
+                <option value="">Select Gender</option>
+                <option>Male</option><option>Female</option><option>Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Date of Birth</label><input type="date" id="dateOfBirth" class="form-control"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-stethoscope-line text-primary"></i> Clinical Credentials & Specialty</div>
+          <div class="form-row">
+            <div class="form-group"><label>Clinical Specialization *</label><input type="text" id="specialization" class="form-control" required placeholder="e.g. Cardiothoracic Surgeon"></div>
+            <div class="form-group"><label>Department *</label>
+              <select id="department" class="form-control" required>
+                <option value="">Select Department</option>
+                <option>General Medicine</option>
+                <option>Cardiology</option>
+                <option>Orthopedics</option>
+                <option>Pediatrics</option>
+                <option>Neurology</option>
+                <option>Dermatology</option>
+                <option>ENT</option>
+                <option>Ophthalmology</option>
+                <option>Gynecology</option>
+                <option>Psychiatry</option>
+                <option>Surgery</option>
+                <option>Emergency</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Qualifications (comma-separated)</label><input type="text" id="qualifications" class="form-control" placeholder="e.g. MBBS, MD, FACS"></div>
+            <div class="form-group"><label>Clinical Experience (Years)</label><input type="number" id="experience" class="form-control" min="0" placeholder="10"></div>
+          </div>
+          <div class="form-group">
+            <label>Standard Consultation Fee ($) *</label>
+            <input type="number" id="consultationFee" class="form-control" required min="0" step="0.01" placeholder="150.00">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-calendar-schedule-line text-primary"></i> Weekly Consultation Availability</div>
+          <div id="availabilityContainer"></div>
+          <button type="button" class="btn btn-secondary btn-sm mt-1" id="addAvailBtn">
+            <i class="ri-add-line"></i> Add Scheduled Shift
+          </button>
+        </div>
+
+        <div class="form-section" id="accountSection">
+          <div class="form-section-title"><i class="ri-key-line text-primary"></i> Portal Login Account</div>
+          <div class="form-group">
+            <label style="cursor:pointer">
+              <input type="checkbox" id="createAccount"> Provision secure system login credentials for this physician
+            </label>
+          </div>
+          <div id="accountFields" class="hidden">
+            <div class="form-row">
+              <div class="form-group"><label>Portal Username</label><input type="text" id="username" class="form-control" placeholder="dr.smith"></div>
+              <div class="form-group"><label>Initial Password</label><input type="password" id="password" class="form-control" placeholder="••••••••"></div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('doctorModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveDoctorBtn"><i class="ri-save-line"></i> Save Doctor Profile</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewDoctorModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ri-stethoscope-line text-primary"></i> Physician Clinical Profile</span>
+      <button class="modal-close" onclick="closeModal('viewDoctorModal')">×</button>
+    </div>
+    <div class="modal-body" id="viewDoctorBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('viewDoctorModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/doctors.js"></script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>HMS - Pharmacy & Inventory</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Pharmacy & Formulary</h1>
+      <p class="page-subtitle">Pharmaceutical catalog, unit pricing, real-time stock balances, and reorder levels</p>
+    </div>
+    <button class="btn btn-primary" id="btnAddMed">
+      <i class="ri-add-circle-line"></i> Add Medicine
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="toolbar" style="margin:0;width:100%">
+        <div class="search-box">
+          <span class="search-icon"><i class="ri-search-line"></i></span>
+          <input type="text" id="searchInput" placeholder="Search by brand name, generic formulation, or medicine ID...">
+        </div>
+        <div class="filter-group">
+          <select id="categoryFilter">
+            <option value="">All Dosage Forms</option>
+            <option>Tablet</option>
+            <option>Capsule</option>
+            <option>Syrup</option>
+            <option>Injection</option>
+            <option>Ointment</option>
+            <option>Drops</option>
+            <option>Inhaler</option>
+            <option>Supplement</option>
+            <option>Other</option>
+          </select>
+          <select id="statusFilter">
+            <option value="">All Stock Statuses</option>
+            <option>Available</option>
+            <option>Out of Stock</option>
+            <option>Discontinued</option>
+            <option>Expired</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Med ID</th>
+            <th>Medicine Name</th>
+            <th>Category</th>
+            <th>Manufacturer</th>
+            <th>Unit Price</th>
+            <th>Current Stock</th>
+            <th>Reorder Level</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="medsTable">
+          <tr><td colspan="9" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading pharmacy formulary...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="medModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="medModalTitle"><i class="ri-capsule-line text-primary"></i> Register Medicine</span>
+      <button class="modal-close" onclick="closeModal('medModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="medForm">
+        <input type="hidden" id="medId">
+        
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-information-line text-primary"></i> Pharmaceutical Specifications</div>
+          <div class="form-row">
+            <div class="form-group"><label>Brand Name *</label><input type="text" id="medName" class="form-control" required placeholder="e.g. Amoxil"></div>
+            <div class="form-group"><label>Generic Name</label><input type="text" id="genericName" class="form-control" placeholder="e.g. Amoxicillin Trihydrate"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Dosage Form / Category *</label>
+              <select id="category" class="form-control" required>
+                <option value="">Select Formulation</option>
+                <option>Tablet</option>
+                <option>Capsule</option>
+                <option>Syrup</option>
+                <option>Injection</option>
+                <option>Ointment</option>
+                <option>Drops</option>
+                <option>Inhaler</option>
+                <option>Supplement</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Manufacturer / Lab</label><input type="text" id="manufacturer" class="form-control" placeholder="e.g. Pfizer / Novartis"></div>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-archive-line text-primary"></i> Pricing, Inventory & Batch</div>
+          <div class="form-row">
+            <div class="form-group"><label>Unit Retail Price ($) *</label><input type="number" id="unitPrice" class="form-control" required min="0" step="0.01" placeholder="15.50"></div>
+            <div class="form-group"><label>Initial Stock Units *</label><input type="number" id="stockQuantity" class="form-control" required min="0" placeholder="100"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Low Stock Reorder Threshold</label><input type="number" id="reorderLevel" class="form-control" value="50" min="0"></div>
+            <div class="form-group"><label>Batch Expiry Date</label><input type="date" id="expiryDate" class="form-control"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Batch / Lot Number</label><input type="text" id="batchNumber" class="form-control" placeholder="LOT-2024-991"></div>
+            <div class="form-group">
+              <label>Requires Physician Prescription?</label>
+              <select id="requiresPrescription" class="form-control">
+                <option value="true">Yes (Rx Required)</option>
+                <option value="false">No (Over The Counter - OTC)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Clinical Description / Storage Instructions</label>
+            <textarea id="description" class="form-control" rows="2" placeholder="e.g. Store below 25°C in a dry place protected from light"></textarea>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('medModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveMedBtn"><i class="ri-save-line"></i> Save Medication</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock Update Modal -->
+<div class="modal-overlay" id="stockModal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ri-archive-line text-primary"></i> Inventory Adjustment</span>
+      <button class="modal-close" onclick="closeModal('stockModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="stockMedId">
+      <div style="background:#f8fafc;padding:0.85rem;border-radius:var(--radius-md);border:1px solid var(--border-subtle);margin-bottom:1.25rem">
+        <span class="cell-sub">MEDICATION</span>
+        <div id="stockMedName" class="fw-700" style="font-size:1.1rem;color:var(--text-main);margin-top:0.15rem"></div>
+      </div>
+      
+      <div class="form-group">
+        <label>Adjustment Action</label>
+        <div class="d-flex gap-2">
+          <label style="cursor:pointer;display:flex;align-items:center;gap:0.35rem" class="fw-600">
+            <input type="radio" name="stockOp" value="add" checked> <i class="ri-add-circle-fill text-success"></i> Receive / Restock
+          </label>
+          <label style="cursor:pointer;display:flex;align-items:center;gap:0.35rem" class="fw-600">
+            <input type="radio" name="stockOp" value="subtract"> <i class="ri-indeterminate-circle-fill text-danger"></i> Dispense / Write-off
+          </label>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label>Unit Quantity</label>
+        <input type="number" id="stockQty" class="form-control" min="1" value="10">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('stockModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveStockBtn"><i class="ri-check-line"></i> Confirm Stock Adjustment</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/pharmacy.js"></script>
+</body>
+</html>

@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarePoint HMS - Secure Authentication</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/remixicon@4.3.0/fonts/remixicon.min.css">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="login-container">
+  <div class="login-layout" style="max-width: 520px; grid-template-columns: 1fr;">
+    
+    <div class="login-card">
+      <div>
+        <div class="login-brand-header">
+          <div class="login-logo">
+            <i class="ri-heart-pulse-fill"></i>
+          </div>
+          <div>
+            <h1 class="login-title">CarePoint HMS</h1>
+            <p class="login-subtitle">Professional Hospital Management System</p>
+          </div>
+        </div>
+
+        <div class="role-tabs" style="grid-template-columns: repeat(2, 1fr);">
+          <button type="button" class="role-tab active" id="tabSignIn" onclick="switchAuthTab('signin')">
+            <i class="ri-login-circle-line"></i> Sign In
+          </button>
+          <button type="button" class="role-tab" id="tabRegister" onclick="switchAuthTab('register')">
+            <i class="ri-user-add-line"></i> Create Account (Patient)
+          </button>
+        </div>
+
+        <!-- Sign In Form -->
+        <div id="signinSection">
+          <form id="loginForm">
+            <div class="form-group">
+              <label for="username">Username</label>
+              <div class="input-with-icon">
+                <i class="ri-user-3-line input-icon-prefix"></i>
+                <input type="text" id="username" class="form-control" placeholder="Enter your username" required autocomplete="username">
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="password">Password</label>
+              <div class="input-with-icon">
+                <i class="ri-lock-line input-icon-prefix"></i>
+                <input type="password" id="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+                <button type="button" class="password-toggle-btn" id="togglePasswordBtn" title="Show or hide password">
+                  <i class="ri-eye-line" id="togglePasswordIcon"></i>
+                </button>
+              </div>
+            </div>
+            <div id="loginError" class="form-error mb-2 hidden"></div>
+            <button type="submit" id="loginBtn" class="btn btn-primary w-100" style="padding: 0.85rem; font-size: 0.95rem; margin-top: 0.5rem;">
+              <i class="ri-login-circle-line"></i> Sign In
+            </button>
+          </form>
+          <p style="text-align: center; margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+            Staff accounts (Doctor, Receptionist, Pharmacist, Lab/Nurse, Admin) are created by an authorized administrator.
+          </p>
+        </div>
+
+        <!-- Patient Registration Form -->
+        <div id="registerSection" class="hidden">
+          <form id="patientRegisterForm">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label for="regFirstName">First Name</label>
+                <input type="text" id="regFirstName" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="regLastName">Last Name</label>
+                <input type="text" id="regLastName" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="regUsername">Username</label>
+              <input type="text" id="regUsername" class="form-control" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="regEmail">Email</label>
+              <input type="email" id="regEmail" class="form-control" required autocomplete="email">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
+              <div class="form-group">
+                <label for="regDob">Date of Birth</label>
+                <input type="date" id="regDob" class="form-control" required>
+              </div>
+              <div class="form-group">
+                <label for="regGender">Gender</label>
+                <select id="regGender" class="form-control" required>
+                  <option value="">Select</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="regPhone">Phone</label>
+              <input type="tel" id="regPhone" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="regPassword">Password (min 8 chars)</label>
+              <input type="password" id="regPassword" class="form-control" required minlength="8" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label for="regConfirmPassword">Confirm Password</label>
+              <input type="password" id="regConfirmPassword" class="form-control" required minlength="8" autocomplete="new-password">
+            </div>
+            <div id="regError" class="form-error mb-2 hidden"></div>
+            <div id="regSuccess" class="form-success mb-2 hidden"></div>
+            <button type="submit" id="regBtn" class="btn btn-primary w-100" style="padding: 0.85rem; font-size: 0.95rem; margin-top: 0.5rem;">
+              <i class="ri-user-add-line"></i> Submit Registration
+            </button>
+          </form>
+          <p style="text-align: center; margin-top: 1rem; font-size: 0.75rem; color: var(--text-muted);">
+            Patient registrations require administrator approval before access is granted.
+          </p>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem; text-align: center; font-size: 0.75rem; color: var(--text-muted);">
+        <i class="ri-shield-check-line"></i> Secure Session
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+  function switchAuthTab(tab) {
+    document.getElementById('tabSignIn').classList.toggle('active', tab === 'signin');
+    document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+    document.getElementById('signinSection').classList.toggle('hidden', tab !== 'signin');
+    document.getElementById('registerSection').classList.toggle('hidden', tab !== 'register');
+    document.getElementById('loginError').classList.add('hidden');
+    document.getElementById('regError').classList.add('hidden');
+    document.getElementById('regSuccess').classList.add('hidden');
+  }
+
+  document.getElementById('togglePasswordBtn').addEventListener('click', () => {
+    const pInput = document.getElementById('password');
+    const icon = document.getElementById('togglePasswordIcon');
+    if (pInput.type === 'password') {
+      pInput.type = 'text';
+      icon.className = 'ri-eye-off-line';
+    } else {
+      pInput.type = 'password';
+      icon.className = 'ri-eye-line';
+    }
+  });
+
+  const regForm = document.getElementById('patientRegisterForm');
+  if (regForm) {
+    regForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('regBtn');
+      const errEl = document.getElementById('regError');
+      const succEl = document.getElementById('regSuccess');
+      errEl.classList.add('hidden');
+      succEl.classList.add('hidden');
+      btn.disabled = true;
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Submitting...';
+
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      if (password !== confirmPassword) {
+        errEl.textContent = 'Passwords do not match';
+        errEl.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/register-patient', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            firstName: document.getElementById('regFirstName').value.trim(),
+            lastName: document.getElementById('regLastName').value.trim(),
+            username: document.getElementById('regUsername').value.trim(),
+            email: document.getElementById('regEmail').value.trim(),
+            dateOfBirth: document.getElementById('regDob').value,
+            gender: document.getElementById('regGender').value,
+            phone: document.getElementById('regPhone').value.trim(),
+            password,
+            confirmPassword
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || 'Registration failed');
+        succEl.textContent = data.message;
+        succEl.classList.remove('hidden');
+        regForm.reset();
+        showNotification('Registration submitted. Awaiting admin approval.', 'success');
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalText;
+      }
+    });
+  }
+</script>
+</body>
+</html>

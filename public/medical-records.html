@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>HMS - Electronic Medical Records (EMR)</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<aside id="sidebar" class="sidebar"></aside>
+
+<main class="main-content">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Electronic Health Records (EHR)</h1>
+      <p class="page-subtitle">Clinical consultations, diagnoses, vitals monitoring, and treatment planning</p>
+    </div>
+    <button class="btn btn-primary" id="btnNewRecord">
+      <i class="ri-file-add-line"></i> New Medical Record
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="toolbar" style="margin:0;width:100%">
+        <div class="search-box">
+          <span class="search-icon"><i class="ri-search-line"></i></span>
+          <input type="text" id="searchInput" placeholder="Search by patient name, diagnosis, or record ID...">
+        </div>
+      </div>
+    </div>
+    
+    <div class="table-container">
+      <table>
+        <thead>
+          <tr>
+            <th>Record ID</th>
+            <th>Patient</th>
+            <th>Attending Doctor</th>
+            <th>Consultation Date</th>
+            <th>Clinical Diagnosis</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="recordsTable">
+          <tr><td colspan="6" class="loading"><i class="ri-loader-4-line ri-spin"></i> Loading clinical records...</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="pagination" id="pagination"></div>
+  </div>
+</main>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="recordModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title" id="recordModalTitle"><i class="ri-file-add-line text-primary"></i> Document Consultation</span>
+      <button class="modal-close" onclick="closeModal('recordModal')">×</button>
+    </div>
+    <div class="modal-body">
+      <form id="recordForm">
+        <input type="hidden" id="recordId">
+        
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-user-line text-primary"></i> Patient & Encounter</div>
+          <div class="form-group">
+            <label>Select Patient *</label>
+            <select id="recPatient" class="form-control" required>
+              <option value="">Select Patient</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Associated Appointment (optional)</label>
+            <select id="recAppt" class="form-control">
+              <option value="">None / Walk-in Consultation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-stethoscope-line text-primary"></i> Clinical Findings & Diagnosis</div>
+          <div class="form-group">
+            <label>Presenting Symptoms (comma-separated)</label>
+            <input type="text" id="recSymptoms" class="form-control" placeholder="e.g. Acute headache, Low grade fever, General fatigue">
+          </div>
+          <div class="form-group">
+            <label>Primary Diagnosis *</label>
+            <textarea id="recDiagnosis" class="form-control" rows="2" required placeholder="e.g. Acute bacterial sinusitis, secondary to viral upper respiratory tract infection"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Treatment Plan & Regimen</label>
+            <textarea id="recTreatment" class="form-control" rows="2" placeholder="e.g. Prescribed Amoxicillin 500mg TID x 7 days, rest, hydration, return if fever persists"></textarea>
+          </div>
+          <div class="form-group">
+            <label>Doctor's Confidential Notes</label>
+            <textarea id="recNotes" class="form-control" rows="2" placeholder="e.g. Patient advised to reduce dietary sodium"></textarea>
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="form-section-title"><i class="ri-heart-pulse-line text-rose"></i> Patient Vital Signs</div>
+          <div class="form-row">
+            <div class="form-group"><label>Blood Pressure (mmHg)</label><input type="text" id="vBP" class="form-control" placeholder="120/80"></div>
+            <div class="form-group"><label>Heart Rate (BPM)</label><input type="number" id="vHR" class="form-control" placeholder="72"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Temperature (°F)</label><input type="number" id="vTemp" class="form-control" placeholder="98.6" step="0.1"></div>
+            <div class="form-group"><label>Oxygen Saturation (SpO₂ %)</label><input type="number" id="vO2" class="form-control" placeholder="99"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Weight (kg)</label><input type="number" id="vWeight" class="form-control" step="0.1" placeholder="70.5"></div>
+            <div class="form-group"><label>Height (cm)</label><input type="number" id="vHeight" class="form-control" placeholder="175"></div>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('recordModal')">Cancel</button>
+      <button class="btn btn-primary" id="saveRecordBtn"><i class="ri-save-line"></i> Save Clinical Record</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-overlay" id="viewRecordModal">
+  <div class="modal modal-lg">
+    <div class="modal-header">
+      <span class="modal-title"><i class="ri-file-text-line text-primary"></i> Consultation Summary</span>
+      <button class="modal-close" onclick="closeModal('viewRecordModal')">×</button>
+    </div>
+    <div class="modal-body" id="viewRecordBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('viewRecordModal')">Close</button>
+      <button class="btn btn-primary" onclick="window.print()"><i class="ri-printer-line"></i> Print Clinical Summary</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<script src="/js/api.js"></script>
+<script src="/js/sidebar.js"></script>
+<script src="/js/medical-records.js"></script>
+</body>
+</html>
