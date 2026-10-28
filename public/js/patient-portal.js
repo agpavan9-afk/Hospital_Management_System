@@ -329,11 +329,17 @@ function renderBilling(bills) {
 
 /* Modal and Booking Logic */
 function openBookModal() {
-  document.getElementById('bookModal').classList.remove('hidden');
+  const modal = document.getElementById('bookModal');
+  modal.classList.remove('hidden');
+  modal.classList.add('active');
+  document.body.style.overflow = 'hidden';
 }
 
 function closeBookModal() {
-  document.getElementById('bookModal').classList.add('hidden');
+  const modal = document.getElementById('bookModal');
+  modal.classList.remove('active');
+  modal.classList.add('hidden');
+  document.body.style.overflow = '';
 }
 
 async function loadDoctorsForBooking() {
@@ -394,7 +400,10 @@ async function handleBookSubmit(e) {
     return;
   }
 
-  const [startTime, endTime] = slotVal.split('-');
+  // slotVal is in format "HH:MM-HH:MM", split on the dash between the two times
+  const slotParts = slotVal.match(/^(\d{2}:\d{2})-(\d{2}:\d{2})$/);
+  const startTime = slotParts ? slotParts[1] : slotVal.split('-')[0];
+  const endTime = slotParts ? slotParts[2] : slotVal.split('-').slice(1).join('-');
   btn.disabled = true;
   btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Booking...';
 

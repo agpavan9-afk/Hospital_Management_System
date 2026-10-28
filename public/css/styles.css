@@ -1586,8 +1586,37 @@ textarea.form-control {
 .mt-3 { margin-top: 1.5rem; }
 .mb-1 { margin-bottom: 0.5rem; }
 .mb-2 { margin-bottom: 1rem; }
+.mb-3 { margin-bottom: 1.5rem; }
 .w-100 { width: 100%; }
 .hidden { display: none !important; }
+
+/* ===== PATIENT PORTAL STAT CARDS ===== */
+.stat-value {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.stat-label {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-top: 0.15rem;
+}
+
+/* ===== RESPONSIVE TABLE ===== */
+.table-responsive {
+  overflow-x: auto;
+  border-radius: var(--radius-lg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
 .d-flex { display: flex; }
 .gap-1 { gap: 0.5rem; }
 .gap-2 { gap: 1rem; }
